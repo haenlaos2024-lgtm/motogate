@@ -1,0 +1,36 @@
+RewriteEngine On
+
+# ----------------------------------------------------------------------
+# 1. ป้องกันลูปคุกกี้เอ๋อของ iFastNet / InfinityFree (เพิ่มเข้าไปใหม่)
+# ----------------------------------------------------------------------
+# ถ้าเจอหน้าระบบเช็กคุกกี้ หรือไฟล์ทดสอบความปลอดภัย ให้หยุดทำกฎด้านล่างทันที
+RewriteCond %{REQUEST_URI} ^/cookies\.html [NC,OR]
+RewriteCond %{QUERY_STRING} (?:^|&)i=[0-9]+ [NC]
+RewriteRule ^ - [L]
+
+# ----------------------------------------------------------------------
+# 2. บังคับใช้ HTTPS แบบปลอดภัย ไม่ให้ตีกับระบบตรวจจับบอต (แนะนำให้ใส่เพิ่ม)
+# ----------------------------------------------------------------------
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteCond %{REQUEST_URI} !^/cookies\.html
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# ----------------------------------------------------------------------
+# 3. โค้ดเดิมของพี่ (เพิ่มเงื่อนไขตรวจเช็กไฟล์จริงเพื่อไม่ให้ชนกับคุกกี้)
+# ----------------------------------------------------------------------
+
+# Remove .php extension
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME}\.php -f
+RewriteRule ^([^\.]+)$ $1.php [NC,L]
+
+# Search Category Clean URL
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^search/([^/]+)$ search.php?category=$1 [QSA,L]
+
+# Booking View Clean URL
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^job/([0-9]+)$ view_job.php?id=$1 [QSA,L]
